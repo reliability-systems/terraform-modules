@@ -32,9 +32,14 @@ resource "google_billing_budget" "this" {
     }
   }
 
-  all_updates_rule {
-    monitoring_notification_channels = var.notification_channels
-    disable_default_iam_recipients   = var.disable_default_iam_recipients
+  # Only send this block when it differs from the API defaults: the Budget API omits a
+  # default-only all_updates_rule on read, which otherwise causes a diff on every plan.
+  dynamic "all_updates_rule" {
+    for_each = length(var.notification_channels) > 0 || var.disable_default_iam_recipients ? [1] : []
+    content {
+      monitoring_notification_channels = var.notification_channels
+      disable_default_iam_recipients   = var.disable_default_iam_recipients
+    }
   }
 
   lifecycle {
