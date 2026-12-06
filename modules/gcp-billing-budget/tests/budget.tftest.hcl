@@ -20,6 +20,28 @@ run "account_wide_by_default" {
   }
 }
 
+run "no_all_updates_rule_with_defaults" {
+  command = plan
+
+  assert {
+    condition     = length(google_billing_budget.this.all_updates_rule) == 0
+    error_message = "Default-only all_updates_rule must be omitted (API drops it, causing perpetual drift)."
+  }
+}
+
+run "all_updates_rule_with_channels" {
+  command = plan
+
+  variables {
+    notification_channels = ["projects/p/notificationChannels/123"]
+  }
+
+  assert {
+    condition     = length(google_billing_budget.this.all_updates_rule) == 1
+    error_message = "all_updates_rule must be sent when channels are set."
+  }
+}
+
 run "rejects_lowercase_billing_account" {
   command = plan
 
